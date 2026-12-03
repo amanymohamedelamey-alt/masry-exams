@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منصة الأستاذ إيهاب مصري</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#16302f;--mut:#5f7776;--pri:#0f8b8d;--pri2:#0a6769;--ok:#1f9d55;--bad:#d64545;--warn:#e8a317;--line:#dbe6e4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;font-size:17px;line-height:1.55}
+header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.wide main{max-width:1100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{font-size:20px;margin:0 0 10px} h3{font-size:17px;margin:0 0 6px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:var(--pri);color:#fff;margin-top:14px;cursor:pointer}
+.btn.sec{background:#e3efed;color:var(--pri2)} .btn.red{background:var(--bad)} .btn.sm{display:inline-block;width:auto;padding:7px 12px;font-size:14px;margin:0}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:11px;border:0;border-radius:12px;font:inherit;font-weight:700;background:#e3efed;color:var(--pri2)}.tabs button.on{background:var(--pri);color:#fff}
+.err{background:#fde8e8;color:#9b2323;border-radius:10px;padding:10px;margin-top:10px;font-size:15px}
+.big{font-size:44px;letter-spacing:6px;font-weight:800;text-align:center;color:var(--pri2);direction:ltr;background:#e8f5f3;border-radius:14px;padding:12px;margin:10px 0;user-select:all}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:#e3efed;color:var(--pri2);margin-inline-end:6px}
+.tag.open{background:#d9f3e3;color:#16743f}.tag.upcoming{background:#fff1cf;color:#8a5d00}.tag.closed{background:#eee;color:#666}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}
+.opt{display:block;width:100%;text-align:right;padding:15px;margin:10px 0;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:18px;color:var(--ink);cursor:pointer}
+.opt:active{border-color:var(--pri);background:#e8f5f3}
+.timer{height:10px;background:#e3efed;border-radius:99px;overflow:hidden}.timer>i{display:block;height:100%;background:var(--pri);transition:width .25s linear}
+.timer.low>i{background:var(--bad)}
+.qtext{font-size:21px;font-weight:700;margin:14px 0 6px;user-select:none;-webkit-user-select:none}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.rank1{background:#fff7d6}.rank2{background:#f0f3f5}.rank3{background:#fbeee3}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-inline-end:6px}.dot.on{background:var(--ok)}
+.qbox{border:1.5px dashed var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fbfdfd}
+.flash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;z-index:9}
+.flash.ok{background:rgba(31,157,85,.93)}.flash.bad{background:rgba(214,69,69,.93)}.flash.warn{background:rgba(232,163,23,.95)}
+.stat{display:flex;gap:8px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:#e8f5f3;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:24px;color:var(--pri2)}
+.nosel{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<header><h1>📚 منصة الأستاذ إيهاب مصري</h1><span id="hb"></span></header>
+<main id="app"></main>
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} }, del: k => { try { localStorage.removeItem(k) } catch {} } };
+const SUBJ = ['اللغة العربية', 'الدراسات الاجتماعية', 'العلوم'];
+let state = { code: ls.get('code'), tok: ls.get('tok') }, timers = [], es = null;
+const clearTimers = () => { timers.forEach(clearInterval); timers = []; if (es) { es.close(); es = null; } window.onblur = null; document.onvisibilitychange = null; window.onpagehide = null; document.oncontextmenu = null; document.oncopy = null; document.body.classList.remove('nosel'); document.body.parentElement.classList.remove('wide'); };
+async function api(path, method = 'GET', data) {
+  const h = { 'content-type': 'application/json' }; if (state.code) h['x-code'] = state.code; if (state.tok) h['x-teacher'] = state.tok;
+  const r = await fetch('/api' + path, { method, headers: h, body: data ? JSON.stringify(data) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'حصل خطأ'); e.status = r.status; throw e; } return j;
+}
+const fmtTime = t => new Date(t).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+const fmtCd = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ' ساعة و ' : '') + m + ' دقيقة و ' + (s % 60) + ' ثانية'; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const phoneHref = p => 'https://wa.me/' + (p.startsWith('20') ? p : '2' + (p.startsWith('0') ? p : '0' + p));
+
+/* ---------- routing ---------- */
+function route() {
+  clearTimers(); $('#hb').innerHTML = '';
+  const h = location.hash.slice(1);
+  if (h.startsWith('teacher')) return teacherRoute(h);
+  if (state.code) { $('#hb').innerHTML = '<button onclick="logout()">خروج</button>'; if (h.startsWith('exam/')) return examView(h.split('/')[1]); return dash(); }
+  return welcome();
+}
+window.addEventListener('hashchange', route);
+function logout() { ls.del('code'); state.code = null; location.hash = ''; route(); }
+
+/* ---------- student ---------- */
+function welcome(tab = 'reg', msg = '') {
+  app.innerHTML = `<div class="card"><div class="tabs"><button class="${tab === 'reg' ? 'on' : ''}" onclick="welcome('reg')">أول مرة؟ سجّل</button><button class="${tab === 'in' ? 'on' : ''}" onclick="welcome('in')">عندي كود</button></div>
+  ${tab === 'reg' ? `<h2>تسجيل جديد</h2>
+   <label>اسمك الثلاثي</label><input id="n" autocomplete="name" placeholder="مثال: أحمد محمد علي">
+   <label>الصف</label><select id="g"><option value="">اختار الصف</option><option value="4">الصف الرابع</option><option value="5">الصف الخامس</option><option value="6">الصف السادس</option></select>
+   <label>رقم تليفونك</label><input id="p" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+   <label>رقم تليفون ولي الأمر</label><input id="pp" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+   <button class="btn" id="go">سجّلني</button>`
+   : `<h2>الدخول بالكود</h2><label>الكود بتاعك (٦ أرقام)</label><input id="c" inputmode="numeric" dir="ltr" maxlength="6" style="font-size:28px;text-align:center;letter-spacing:6px"><button class="btn" id="go">دخول</button>`}
+  <div class="err" id="e" style="display:${msg ? 'block' : 'none'}">${esc(msg)}</div></div>
+  <p class="mut" style="text-align:center"><a href="#teacher" style="color:var(--mut)">دخول الأستاذ</a></p>`;
+  $('#go').onclick = async () => {
+    const b = $('#go'); b.disabled = true; $('#e').style.display = 'none';
+    try {
+      if (tab === 'reg') {
+        const r = await api('/register', 'POST', { name: $('#n').value, grade: $('#g').value, phone: $('#p').value, parentPhone: $('#pp').value });
+        state.code = r.code; ls.set('code', r.code);
+        app.innerHTML = `<div class="card" style="text-align:center"><h2>أهلاً يا ${esc(r.name.split(' ')[0])} 🎉</h2><p>ده الكود بتاعك. اكتبه في ورقة أو صوّر الشاشة، هتدخل بيه كل مرة.</p><div class="big">${esc(r.code)}</div><p class="mut">الكود اتحفظ على الموبايل ده كمان، لكن احتفظ بيه.</p><button class="btn" onclick="location.hash='';route()">يلا ندخل</button></div>`;
+        $('#hb').innerHTML = '<button onclick="logout()">خروج</button>';
+      } else { const r = await api('/login', 'POST', { code: $('#c').value }); state.code = r.code; ls.set('code', r.code); route(); }
+    } catch (e) { $('#e').textContent = e.message; $('#e').style.display = 'block'; b.disabled = false; }
+  };
+}
+async function dash() {
+  let st;
+  const draw = async () => {
+    try { st = await api('/student/state'); } catch (e) { if (e.status === 401) { ls.del('code'); state.code = null; return route(); } return; }
+    const skew = st.now - Date.now();
+    app.innerHTML = `<div class="card"><h2>أهلاً يا ${esc(st.student.name.split(' ')[0])}</h2><div class="mut">الصف ${st.student.grade} الابتدائي · كودك ${esc(st.student.code)}</div></div>` +
+      (st.exams.length ? st.exams.map(e => {
+        const a = e.attempt; let act = '';
+        if (a && a.done) act = `<div class="stat"><div><b>${a.score}</b>درجتك</div><div><b>${a.rank || '-'}</b>ترتيبك من ${a.of || '-'}</div></div><button class="btn sec" onclick="location.hash='exam/${e.id}'">شوف النتيجة</button>`;
+        else if (e.status === 'open') act = `<button class="btn" onclick="location.hash='exam/${e.id}'">${a ? 'كمّل الامتحان' : 'ابدأ الامتحان'}</button>`;
+        else if (e.status === 'upcoming') act = `<div class="mut" style="margin-top:8px">يبدأ بعد: <b class="cd" data-t="${e.startAt}">${fmtCd(e.startAt - (Date.now() + skew))}</b></div>`;
+        else act = '<div class="mut" style="margin-top:8px">الامتحان خلص</div>';
+        return `<div class="card"><div class="row sp" style="gap:6px"><h3 style="margin:0">${esc(e.title)}</h3><span class="tag ${e.status}">${{ open: 'شغّال دلوقتي', upcoming: 'قريب', closed: 'خلص' }[e.status]}</span></div>
+        <div class="mut">${esc(e.subject)} · ${e.count} سؤال · ${e.secPerQ} ثانية للسؤال · ${e.maxPoints} درجة</div><div class="mut">${fmtTime(e.startAt)}</div>${act}</div>`; }).join('')
+        : '<div class="card mut" style="text-align:center">مفيش امتحانات لسه. استنى الأستاذ يبعتلك.</div>');
+    window._skew = skew;
+  };
+  await draw();
+  timers.push(setInterval(draw, 5000));
+  timers.push(setInterval(() => document.querySelectorAll('.cd').forEach(el => { const left = el.dataset.t - (Date.now() + (window._skew || 0)); el.textContent = fmtCd(left); if (left <= 0) draw(); }), 1000));
+}
+
+async function examView(id) {
+  let q, answered = false, left = false;
+  const flash = (cls, txt, ms = 900) => new Promise(r => { const d = document.createElement('div'); d.className = 'flash ' + cls; d.innerHTML = txt; document.body.appendChild(d); setTimeout(() => { d.remove(); r(); }, ms); });
+  const result = async () => {
+    clearTimers();
+    const r = await api(`/exam/${id}/result`);
+    app.innerHTML = `<div class="card" style="text-align:center"><h2>خلصت الامتحان 👏</h2><div class="big" style="letter-spacing:0">${r.score}<span style="font-size:18px"> / ${r.max}</span></div>
+      <p>ترتيبك <b>${r.rank}</b> من ${r.of} (الترتيب ممكن يتغير لحد ما الباقي يخلصوا)</p>
+      <div class="stat"><div><b>${r.correct}</b>صح</div><div><b>${r.wrong}</b>غلط</div><div><b>${r.voided}</b>اتلغى</div><div><b>${r.timeouts}</b>خلص وقته</div></div>
+      ${r.voided ? '<p class="mut">الأسئلة اللي اتلغت هي اللي خرجت فيها من الصفحة.</p>' : ''}<button class="btn" onclick="location.hash=''">رجوع</button></div>`;
+  };
+  const next = async () => {
+    q = await api(`/exam/${id}/question`);
+    if (q.done) return result();
+    answered = false; const t0 = performance.now(), lim = q.limitMs, rem0 = q.remainingMs;
+    app.innerHTML = `<div class="card"><div class="row sp"><span class="tag">سؤال ${q.index} من ${q.total}</span><span class="tag">${q.points} درجة · درجتك ${q.score}</span></div>
+      <div class="timer" id="tm" style="margin-top:12px"><i id="tb" style="width:${100 * rem0 / lim}%"></i></div><div class="mut" id="ts" style="text-align:center">${Math.ceil(rem0 / 1000)} ث</div>
+      <div class="qtext">${esc(q.text)}</div>${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+      <p class="mut" style="text-align:center">إجابة أسرع = درجة أكتر. ماتخرجش من الصفحة وإلا السؤال يتلغي.</p></div>`;
+    const iv = setInterval(() => {
+      const r = rem0 - (performance.now() - t0); $('#tb').style.width = Math.max(0, 100 * r / lim) + '%'; $('#ts').textContent = Math.max(0, Math.ceil(r / 1000)) + ' ث'; $('#tm').classList.toggle('low', r < 5000);
+      if (r <= -200 && !answered) { answered = true; clearInterval(iv); submit(-1); }
+    }, 200); timers.push(iv);
+    document.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; answered = true; clearInterval(iv); document.querySelectorAll('.opt').forEach(x => x.disabled = true); submit(+b.dataset.i); });
+  };
+  const submit = async c => {
+    try {
+      const r = await api(`/exam/${id}/answer`, 'POST', { choice: c });
+      if (c === -1 || r.result === 'timeout') await flash('warn', 'الوقت خلص ⏰', 900);
+      else if (r.result === 'correct') await flash('ok', `إجابة صح ✅<br>+${r.pts}`, 800); else await flash('bad', 'إجابة غلط ❌', 800);
+      if (r.done) return result(); next();
+    } catch (e) { app.innerHTML = `<div class="card"><div class="err">${esc(e.message)}</div><button class="btn" onclick="location.hash=''">رجوع</button></div>`; }
+  };
+  const leave = () => { if (left || !q || answered && false) return; left = true; try { fetch(`/api/exam/${id}/leave`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', 'x-code': state.code }, body: '{}' }); } catch {} };
+  const lobby = async () => {
+    // start screen: nothing is timed until the student presses start
+    let st; try { st = await api('/student/state'); } catch { return route(); }
+    const e = st.exams.find(x => x.id === id); if (!e) { location.hash = ''; return; }
+    if (e.attempt && e.attempt.done) return result();
+    if (e.status !== 'open' && !e.attempt) { location.hash = ''; return; }
+    app.innerHTML = `<div class="card"><h2>${esc(e.title)}</h2><div class="mut">${esc(e.subject)}</div>
+      <ul><li>${e.count} سؤال، لكل سؤال ${e.secPerQ} ثانية.</li><li>كل ما تجاوب أسرع وإجابتك صح، درجتك أعلى.</li><li><b>لو خرجت من الصفحة أو فتحت تطبيق تاني، السؤال الحالي بيتلغي.</b></li><li>مفيش رجوع للسؤال اللي فات.</li></ul>
+      <button class="btn" id="st">${e.attempt ? 'كمّل' : 'ابدأ'}</button><button class="btn sec" onclick="location.hash=''">رجوع</button></div>`;
+    $('#st').onclick = async () => {
+      $('#st').disabled = true;
+      try { await api(`/exam/${id}/start`, 'POST'); } catch (er) { app.innerHTML = `<div class="card"><div class="err">${esc(er.message)}</div><button class="btn" onclick="location.hash=''">رجوع</button></div>`; return; }
+      try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+      document.body.classList.add('nosel');
+      timers.push(setInterval(() => api(`/exam/${id}/ping`, 'POST', {}).catch(() => {}), 3000));
+      document.onvisibilitychange = () => { if (document.hidden) leave(); };
+      window.onblur = leave; window.onpagehide = leave; document.oncontextmenu = e => e.preventDefault(); document.oncopy = e => e.preventDefault();
+      document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && 'cpsuaxv'.includes(ev.key.toLowerCase()) || ev.key === 'F12' || ev.key === 'PrintScreen') ev.preventDefault(); });
+      next();
+    };
+  };
+  // after a leave, the page comes back to a lobby so the student must press continue deliberately
+  window.addEventListener('pageshow', () => {}, { once: true });
+  lobby();
+  // leave handler needs to reset UI when the student returns
+  document.addEventListener('visibilitychange', async function onv() {
+    if (!document.hidden && left && location.hash.startsWith('#exam/')) { left = false; document.removeEventListener('visibilitychange', onv); clearTimers(); await flash('warn', 'خرجت من الصفحة، السؤال اتلغى ⚠️', 1800); route(); }
+  });
+}
+
+/* ---------- teacher ---------- */
+function teacherRoute(h) {
+  document.body.parentElement.classList.add('wide');
+  if (!state.tok) return tLogin();
+  $('#hb').innerHTML = '<button onclick="tLogout()">خروج</button>';
+  const parts = h.split('/');
+  if (parts[1] === 'new') return tForm(parts[2]);
+  if (parts[1] === 'live') return tLive(parts[2]);
+  if (parts[1] === 'students') return tStudents();
+  return tHome();
+}
+function tLogout() { ls.del('tok'); state.tok = null; location.hash = 'teacher'; route(); }
+function tLogin(msg = '') {
+  app.innerHTML = `<div class="card"><h2>دخول الأستاذ</h2><label>كلمة السر</label><input id="pw" type="password" dir="ltr"><button class="btn" id="go">دخول</button><div class="err" style="display:${msg ? 'block' : 'none'}">${esc(msg)}</div></div><p style="text-align:center"><a href="#" style="color:var(--mut)">دخول الطلاب</a></p>`;
+  const go = async () => { try { const r = await api('/teacher/login', 'POST', { password: $('#pw').value }); state.tok = r.token; ls.set('tok', r.token); route(); } catch (e) { tLogin(e.message); } };
+  $('#go').onclick = go; $('#pw').onkeydown = e => e.key === 'Enter' && go();
+}
+async function tHome() {
+  let o; try { o = await api('/teacher/overview'); } catch (e) { if (e.status === 401) return tLogout(); return; }
+  app.innerHTML = `<div class="card"><div class="stat"><div><b>${o.students}</b>طالب مسجل</div><div><b>${o.exams.length}</b>امتحان</div></div>
+    <div class="row"><button class="btn" onclick="location.hash='teacher/new'">+ امتحان جديد</button><button class="btn sec" onclick="location.hash='teacher/students'">الطلاب وأكوادهم</button></div></div>
+    ${o.exams.map(e => `<div class="card"><div class="row sp" style="gap:6px"><h3 style="margin:0">${esc(e.title)}</h3><span class="tag ${e.status}">${{ open: 'شغّال', upcoming: 'قريب', closed: 'خلص' }[e.status]}</span></div>
+     <div class="mut">${esc(e.subject)} · ${e.grade === 'all' ? 'كل الصفوف' : 'الصف ' + e.grade} · ${e.count} سؤال · ${e.maxPoints} درجة</div><div class="mut">${fmtTime(e.startAt)} · مفتوح ${e.windowMin} دقيقة</div>
+     <div class="row" style="margin-top:10px"><button class="btn sm" onclick="location.hash='teacher/live/${e.id}'">لوحة الأوائل</button><button class="btn sm sec" onclick="location.hash='teacher/new/${e.id}'">نسخة / تعديل</button><button class="btn sm red" onclick="tDel('${e.id}',this)">حذف</button></div></div>`).join('') || '<div class="card mut" style="text-align:center">ابدأ بعمل أول امتحان.</div>'}`;
+}
+async function tDel(id, b) { if (b.dataset.sure) { await api('/teacher/exams/' + id, 'DELETE'); return route(); } b.dataset.sure = 1; b.textContent = 'متأكد؟ اضغط تاني'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'حذف'; }, 3000); }
+async function tStudents() {
+  const s = await api('/teacher/students');
+  app.innerHTML = `<div class="card"><button class="btn sm sec" onclick="location.hash='teacher'">← رجوع</button><h2 style="margin-top:10px">الطلاب (${s.length})</h2><div class="scroll"><table><tr><th>الاسم</th><th>الصف</th><th>الكود</th><th>تليفونه</th><th>ولي الأمر</th><th></th></tr>
+   ${s.map(x => `<tr><td>${esc(x.name)}</td><td>${x.grade}</td><td dir="ltr"><b>${x.code}</b></td><td dir="ltr">${esc(x.phone)}</td><td dir="ltr"><a href="${phoneHref(x.parentPhone)}?text=${encodeURIComponent('كود ' + x.name + ' على منصة الأستاذ إيهاب: ' + x.code)}" target="_blank">${esc(x.parentPhone)}</a></td><td><button class="btn sm red" onclick="if(confirm('حذف الطالب؟'))api('/teacher/students/${x.code}','DELETE').then(tStudents)">حذف</button></td></tr>`).join('')}</table></div></div>`;
+}
+function qBlock(q = { text: '', options: ['', '', '', ''], correct: 0, points: 10 }, i) {
+  return `<div class="qbox"><div class="row sp"><b class="qn"></b><button type="button" class="btn sm red" onclick="this.closest('.qbox').remove();renum()">حذف</button></div>
+  <label>نص السؤال</label><textarea class="qt" rows="2">${esc(q.text)}</textarea>
+  <label>الاختيارات (اختار الدايرة جنب الإجابة الصح)</label>
+  ${[0, 1, 2, 3].map(j => `<div class="row" style="margin:6px 0"><input type="radio" class="qc" name="c${Math.random()}" style="flex:0 0 28px;width:28px;height:28px" ${q.correct === j ? 'checked' : ''}><input class="qo" value="${esc(q.options[j] || '')}" placeholder="اختيار ${j + 1}"></div>`).join('')}
+  <label>درجة السؤال</label><input class="qp" type="number" min="1" value="${q.points}"></div>`;
+}
+function renum() { document.querySelectorAll('.qbox').forEach((b, i) => { b.querySelector('.qn').textContent = 'سؤال ' + (i + 1); b.querySelectorAll('.qc').forEach(r => r.name = 'q' + i); }); }
+async function tForm(copyId) {
+  let ex = null; if (copyId) try { ex = await api('/teacher/exams/' + copyId); } catch {}
+  const dt = new Date(Date.now() + 3600e3 - new Date().getTimezoneOffset() * 60000); dt.setMinutes(0, 0, 0);
+  app.innerHTML = `<div class="card"><button class="btn sm sec" onclick="location.hash='teacher'">← رجوع</button><h2 style="margin-top:10px">${ex ? 'نسخة من: ' + esc(ex.title) : 'امتحان جديد'}</h2>
+  <label>عنوان الامتحان</label><input id="t" value="${esc(ex ? ex.title : '')}">
+  <div class="row"><div><label>المادة</label><select id="s">${SUBJ.map(x => `<option ${ex && ex.subject === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+  <div><label>الصف</label><select id="g">${[['all', 'كل الصفوف'], [4, 'الرابع'], [5, 'الخامس'], [6, 'السادس']].map(([v, n]) => `<option value="${v}" ${ex && ex.grade == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+  <label>ميعاد نزول الامتحان للطلاب</label><input id="d" type="datetime-local" value="${dt.toISOString().slice(0, 16)}">
+  <div class="row"><div><label>الامتحان مفتوح لمدة (دقيقة)</label><input id="w" type="number" min="1" value="${ex ? ex.windowMin : 30}"></div><div><label>وقت كل سؤال (ثانية)</label><input id="sq" type="number" min="5" value="${ex ? ex.secPerQ : 30}"></div></div>
+  <p class="mut">الطالب اللي يجاوب صح بسرعة ياخد لحد درجة السؤال كاملة، واللي يجاوب في آخر الوقت ياخد نص الدرجة.</p></div>
+  <div id="qs">${(ex ? ex.questions : [undefined, undefined, undefined]).map(q => qBlock(q)).join('')}</div>
+  <button class="btn sec" onclick="document.getElementById('qs').insertAdjacentHTML('beforeend',qBlock());renum()">+ سؤال</button>
+  <div class="err" id="e" style="display:none"></div><button class="btn" id="sv">حفظ ونشر الامتحان</button>`;
+  renum();
+  $('#sv').onclick = async () => {
+    const questions = [...document.querySelectorAll('.qbox')].map(b => { const opts = [...b.querySelectorAll('.qo')].map(x => x.value.trim()); const ci = [...b.querySelectorAll('.qc')].findIndex(r => r.checked);
+      // map correct index after dropping empty options
+      const kept = []; let correct = -1; opts.forEach((o, j) => { if (o) { if (j === ci) correct = kept.length; kept.push(o); } });
+      return { text: b.querySelector('.qt').value, options: kept, correct, points: +b.querySelector('.qp').value }; });
+    try { await api('/teacher/exams', 'POST', { title: $('#t').value, subject: $('#s').value, grade: $('#g').value, startAt: new Date($('#d').value).getTime(), windowMin: +$('#w').value, secPerQ: +$('#sq').value, questions }); location.hash = 'teacher'; }
+    catch (e) { $('#e').textContent = e.message; $('#e').style.display = 'block'; $('#e').scrollIntoView(); }
+  };
+}
+function tLive(id) {
+  const draw = b => {
+    const e = b.exam; const medal = ['🥇', '🥈', '🥉'];
+    app.innerHTML = `<div class="card"><div class="row sp"><button class="btn sm sec" onclick="location.hash='teacher'">← رجوع</button><span class="tag ${b.status}">${{ open: 'شغّال', upcoming: 'لسه', closed: 'خلص' }[b.status]}</span></div>
+     <h2 style="margin-top:10px">🏆 لوحة الأوائل: ${esc(e.title)}</h2>
+     <div class="stat"><div><b>${b.rows.length}</b>دخلوا الامتحان</div><div><b>${b.rows.filter(r => r.done).length}</b>خلصوا</div><div><b>${b.rows.filter(r => r.online).length}</b>أونلاين دلوقتي</div><div><b>${Math.max(0, b.registered - b.rows.length)}</b>لسه مادخلوش</div></div>
+     <div class="row" style="margin-top:8px"><a class="btn sm sec" style="text-align:center" href="/api/teacher/exams/${id}/csv?token=${state.tok}">تحميل النتايج (Excel)</a>${b.status !== 'closed' ? '<button class="btn sm red" id="en">إنهاء الامتحان الآن</button>' : ''}</div></div>
+     <div class="card scroll"><table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>تقدم</th><th>صح</th><th>غلط</th><th>اتلغى</th><th>متوسط الزمن</th><th>تليفون ولي الأمر</th><th>الحالة</th></tr>
+     ${b.rows.map(r => `<tr class="rank${r.rank}"><td>${medal[r.rank - 1] || r.rank}</td><td><b>${esc(r.name)}</b></td><td><b>${r.score}</b></td><td>${r.answered}/${b.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.voided ? '⚠️ ' + r.voided : 0}</td><td>${(r.avgMs / 1000).toFixed(1)} ث</td><td dir="ltr">${esc(r.parentPhone)}</td><td><span class="dot ${r.online ? 'on' : ''}"></span>${r.done ? 'خلص' : r.online ? 'بيمتحن' : 'خرج'}</td></tr>`).join('') || '<tr><td colspan="10" class="mut" style="text-align:center">لسه محدش بدأ</td></tr>'}</table></div>
+     <div id="stats"></div>`;
+    const en = $('#en'); if (en) en.onclick = async () => { if (en.dataset.s) { await api(`/teacher/exams/${id}/end`, 'POST'); return; } en.dataset.s = 1; en.textContent = 'متأكد؟ اضغط تاني'; };
+  };
+  es = new EventSource(`/api/teacher/stream?exam=${id}&token=${state.tok}`); es.onmessage = ev => draw(JSON.parse(ev.data));
+  es.onerror = () => { api(`/teacher/exams/${id}/live`).then(draw).catch(() => {}); };
+  timers.push(setInterval(async () => { if (es && es.readyState !== 1) try { draw(await api(`/teacher/exams/${id}/live`)); } catch {} }, 3000));
+  timers.push(setInterval(async () => { try { const s = await api(`/teacher/exams/${id}/stats`); const el = $('#stats'); if (el) el.innerHTML = `<div class="card"><h3>تحليل الأسئلة</h3><table><tr><th>السؤال</th><th>نسبة الصح</th><th>متوسط زمن الصح</th></tr>${s.map(x => `<tr><td style="white-space:normal">${esc(x.text)}</td><td>${x.attempts ? x.correctPct + '%' : '-'}</td><td>${x.avgSec ?? '-'}</td></tr>`).join('')}</table></div>`; } catch {} }, 4000));
+}
+route();
+</script>
+</body>
+</html>
