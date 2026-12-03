@@ -12,6 +12,7 @@ const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toStr
 const uid = () => hex(6);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const digits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
+const normPhone = p => { p = String(p || ''); if (p.startsWith('0020')) p = p.slice(4); else if (p.startsWith('20') && p.length === 12) p = p.slice(2); if (/^1[0125]\d{8}$/.test(p)) p = '0' + p; return /^01[0125]\d{8}$/.test(p) ? p : ''; };
 const validPhone = p => /^0?1[0125]\d{8}$/.test(p) || /^20?1[0125]\d{8}$/.test(p) || (p.length >= 10 && p.length <= 13);
 const clean = (s, n = 80) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 const json = (obj, code = 200, extra = {}) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
@@ -93,15 +94,15 @@ export class ExamDO extends DurableObject {
     let m;
     if (p === '/api/register' && req.method === 'POST') {
       if (this.limited('reg' + ip, 30, 600000)) return fail('محاولات كتير، جرب بعد شوية', 429);
-      const name = clean(b.name), phone = digits(b.phone), parentPhone = digits(b.parentPhone), grade = Number(b.grade);
+      const name = clean(b.name), phone = normPhone(digits(b.phone)), parentPhone = normPhone(digits(b.parentPhone)), grade = Number(b.grade);
       if (name.split(/\s+/).length < 2) return fail('اكتب الاسم ثنائي على الأقل');
       if (![4, 5, 6].includes(grade)) return fail('اختار الصف');
-      if (!validPhone(phone)) return fail('رقم تليفونك مش صحيح');
-      if (!validPhone(parentPhone)) return fail('رقم تليفون ولي الأمر مش صحيح');
+      if (!phone) return fail('رقم تليفونك لازم يكون رقم موبايل مصري من 11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015');
+      if (!parentPhone) return fail('رقم ولي الأمر لازم يكون موبايل مصري من 11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015');
       if (Object.values(this.students).find(s => s.phone === phone)) return fail('الرقم ده مسجل قبل كده. ادخل بالكود بتاعك، ولو ضاع منك كلم الأستاذ إيهاب.', 409);
       let code; do { code = String(randInt(100000, 1000000)); } while (this.students[code]);
       this.students[code] = { code, name, phone, parentPhone, grade, createdAt: now() }; this.mark('students');
-      return json({ code, name });
+      return json({ code, name, parentPhone });
     }
     if (p === '/api/login' && req.method === 'POST') {
       if (this.limited('login' + ip, 40, 600000)) return fail('محاولات كتير، جرب بعد شوية', 429);
@@ -201,4 +202,4 @@ export class ExamDO extends DurableObject {
     }
     return fail('غير موجود', 404);
   }
-                                                }
+        }
