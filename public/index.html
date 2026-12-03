@@ -112,8 +112,8 @@ function welcome(tab = 'reg', msg = '') {
   ${tab === 'reg' ? `<h2>تسجيل جديد</h2>
    <label>اسمك الثلاثي</label><input id="n" autocomplete="name" placeholder="مثال: أحمد محمد علي">
    <label>الصف</label><select id="g"><option value="">اختار الصف</option><option value="4">الصف الرابع</option><option value="5">الصف الخامس</option><option value="6">الصف السادس</option></select>
-   <label>رقم تليفونك</label><input id="p" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
-   <label>رقم تليفون ولي الأمر</label><input id="pp" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+   <label>رقم تليفونك (موبايل مصري، 11 رقم)</label><input id="p" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+   <label>رقم واتساب ولي الأمر (هتتبعت عليه نتيجتك)</label><input id="pp" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><div class="mut">راجع الرقم كويس، الأستاذ هيبعت النتيجة عليه.</div>
    <button class="btn" id="go">سجّلني</button>`
    : `<h2>الدخول بالكود</h2><label>الكود بتاعك (٦ أرقام)</label><input id="c" inputmode="numeric" dir="ltr" maxlength="6" style="font-size:28px;text-align:center;letter-spacing:6px"><button class="btn" id="go">دخول</button>`}
   <div class="err" id="e" style="display:${msg ? 'block' : 'none'}">${esc(msg)}</div></div>
@@ -124,7 +124,7 @@ function welcome(tab = 'reg', msg = '') {
       if (tab === 'reg') {
         const r = await api('/register', 'POST', { name: $('#n').value, grade: $('#g').value, phone: $('#p').value, parentPhone: $('#pp').value });
         state.code = r.code; ls.set('code', r.code);
-        app.innerHTML = `<div class="card" style="text-align:center"><h2>أهلاً يا ${esc(r.name.split(' ')[0])} 🎉</h2><p>ده الكود بتاعك. اكتبه في ورقة أو صوّر الشاشة، هتدخل بيه كل مرة.</p><div class="big">${esc(r.code)}</div><p class="mut">الكود اتحفظ على الموبايل ده كمان، لكن احتفظ بيه.</p><button class="btn" onclick="location.hash='';route()">يلا ندخل</button></div>`;
+        app.innerHTML = `<div class="card" style="text-align:center"><h2>أهلاً يا ${esc(r.name.split(' ')[0])} 🎉</h2><p>ده الكود بتاعك. اكتبه في ورقة أو صوّر الشاشة، هتدخل بيه كل مرة.</p><div class="big">${esc(r.code)}</div><p class="mut">رقم ولي الأمر المسجل: <b dir="ltr">${esc(r.parentPhone)}</b></p><p class="mut">الكود اتحفظ على الموبايل ده كمان، لكن احتفظ بيه.</p><button class="btn" onclick="location.hash='';route()">يلا ندخل</button></div>`;
         $('#hb').innerHTML = '<button onclick="logout()">خروج</button>';
       } else { const r = await api('/login', 'POST', { code: $('#c').value }); state.code = r.code; ls.set('code', r.code); route(); }
     } catch (e) { $('#e').textContent = e.message; $('#e').style.display = 'block'; b.disabled = false; }
@@ -278,19 +278,28 @@ async function tForm(copyId) {
     catch (e) { $('#e').textContent = e.message; $('#e').style.display = 'block'; $('#e').scrollIntoView(); }
   };
 }
-const waNum = p => { p = String(p || '').replace(/\D/g, ''); if (p.startsWith('00')) p = p.slice(2); if (p.startsWith('0')) p = '20' + p.slice(1); return p; };
-const waMsg = (r, b) => `السلام عليكم ورحمة الله\nولي أمر الطالب/ة ${r.name}\nنتيجة امتحان "${b.exam.title}":\nالدرجة: ${r.score} من ${b.exam.maxPoints}\nالترتيب: ${r.rank} من ${b.rows.length}\nإجابات صحيحة: ${r.correct} من ${b.total}\n${r.done ? '' : 'ملحوظة: الطالب لم يُنهِ الامتحان.\n'}مع تحيات الأستاذ إيهاب مصري`;
-const waLink = (r, b) => `https://wa.me/${waNum(r.parentPhone)}?text=${encodeURIComponent(waMsg(r, b))}`;
+const waNum = p => { p = String(p || '').replace(/\D/g, ''); if (p.startsWith('0020')) p = p.slice(2); if (p.startsWith('0')) p = '20' + p.slice(1); return p; };
+const waMsg = (r, b, withRank) => `السلام عليكم ورحمة الله\nولي أمر الطالب/ة ${r.name}\nنتيجة امتحان "${b.exam.title}":\nالدرجة: ${r.score} من ${b.exam.maxPoints}\nإجابات صحيحة: ${r.correct} من ${b.total}\n${withRank ? 'الترتيب: ' + r.rank + ' من ' + b.rows.length + '\n' : ''}${r.done ? '' : 'ملحوظة: الطالب لم يُنهِ الامتحان.\n'}مع تحيات الأستاذ إيهاب مصري`;
+let waSnap = null;
+function waConfirm(code) {
+  const r = waSnap.rows.find(x => x.code === code); if (!r) return;
+  const m = document.getElementById('wam') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wam' }));
+  const paint = () => { const rk = document.getElementById('wr') ? document.getElementById('wr').checked : false; const msg = waMsg(r, waSnap, rk);
+    m.innerHTML = `<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px"><div class="card" style="max-width:480px;width:100%;margin:0;max-height:92vh;overflow:auto"><h3>تأكيد الإرسال لولي الأمر</h3><p class="mut">الطالب: <b>${esc(r.name)}</b></p><p>هيتفتح واتساب على الرقم: <b dir="ltr" style="font-size:20px">${esc(r.parentPhone)}</b></p><label>نص الرسالة</label><div class="qbox" style="white-space:pre-wrap;font-size:15px">${esc(msg)}</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="wr" style="width:auto" ${rk ? 'checked' : ''}>إضافة الترتيب في الرسالة</label><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(r.parentPhone)}?text=${encodeURIComponent(msg)}" onclick="setTimeout(()=>{document.getElementById('wam').innerHTML=''},300)">افتح واتساب وابعت</a><button class="btn sec" onclick="document.getElementById('wam').innerHTML=''">إلغاء</button></div></div>`;
+    const c = document.getElementById('wr'); if (c) c.onchange = paint; };
+  paint();
+}
+const waBtn = (r, b) => b.status === 'closed' ? `<button class="btn sm wa" onclick="waConfirm('${r.code}')">📲 ابعت</button>` : `<button class="btn sm sec" disabled title="بعد انتهاء الامتحان">بعد الانتهاء</button>`;
 function tLive(id) {
   const draw = b => {
     const e = b.exam; const medal = ['🥇', '🥈', '🥉'];
-    app.innerHTML = `<div class="card"><div class="row sp"><button class="btn sm sec" onclick="location.hash='teacher'">← رجوع</button><span class="tag ${b.status}">${{ open: 'شغّال', upcoming: 'لسه', closed: 'خلص' }[b.status]}</span></div>
+    waSnap = b; app.innerHTML = `<div class="card"><div class="row sp"><button class="btn sm sec" onclick="location.hash='teacher'">← رجوع</button><span class="tag ${b.status}">${{ open: 'شغّال', upcoming: 'لسه', closed: 'خلص' }[b.status]}</span></div>
      <h2 style="margin-top:10px">🏆 لوحة الأوائل: ${esc(e.title)}</h2>
      <div class="stat"><div><b>${b.rows.length}</b>دخلوا الامتحان</div><div><b>${b.rows.filter(r => r.done).length}</b>خلصوا</div><div><b>${b.rows.filter(r => r.online).length}</b>أونلاين دلوقتي</div><div><b>${Math.max(0, b.registered - b.rows.length)}</b>لسه مادخلوش</div></div>
      <div class="row" style="margin-top:8px"><a class="btn sm sec" style="text-align:center" href="/api/teacher/exams/${id}/csv?token=${state.tok}">تحميل النتايج (Excel)</a>${b.status !== 'closed' ? '<button class="btn sm red" id="en">إنهاء الامتحان الآن</button>' : ''}</div></div>
-     <div class="card scroll"><table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>تقدم</th><th>صح</th><th>غلط</th><th>اتلغى</th><th>متوسط الزمن</th><th>الحالة</th><th>ولي الأمر</th></tr>
-     ${b.rows.map(r => `<tr class="rank${r.rank}"><td>${medal[r.rank - 1] || r.rank}</td><td><b>${esc(r.name)}</b></td><td><b>${r.score}</b></td><td>${r.answered}/${b.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.voided ? '⚠️ ' + r.voided : 0}</td><td>${(r.avgMs / 1000).toFixed(1)} ث</td><td><span class="dot ${r.online ? 'on' : ''}"></span>${r.done ? 'خلص' : r.online ? 'بيمتحن' : 'خرج'}</td><td><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(r, b)}">📲 ابعت</a></td></tr>`).join('') || '<tr><td colspan="10" class="mut" style="text-align:center">لسه محدش بدأ</td></tr>'}</table></div>
-     ${b.rows.some(r => r.done) ? `<div class="card"><h3>📲 إرسال النتيجة لأولياء الأمور</h3><p class="mut">كل زر بيفتح واتساب برسالة جاهزة لولي أمر الطالب. اضغط إرسال في واتساب. (الأزرار دي للطلاب اللي خلصوا)</p>${b.rows.filter(r => r.done).map(r => `<div class="row sp" style="margin:8px 0"><span><b>${esc(r.name)}</b> <span class="mut">${r.score}/${b.exam.maxPoints}</span></span><a class="btn sm wa" style="flex:0 0 auto" target="_blank" rel="noopener" href="${waLink(r, b)}">📲 ابعت</a></div>`).join('')}</div>` : ''}
+     <div class="card scroll"><table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>تقدم</th><th>صح</th><th>غلط</th><th>اتلغى</th><th>متوسط الزمن</th><th>الحالة</th><th>رقم ولي الأمر</th><th>إرسال</th></tr>
+     ${b.rows.map(r => `<tr class="rank${r.rank}"><td>${medal[r.rank - 1] || r.rank}</td><td><b>${esc(r.name)}</b></td><td><b>${r.score}</b></td><td>${r.answered}/${b.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.voided ? '⚠️ ' + r.voided : 0}</td><td>${(r.avgMs / 1000).toFixed(1)} ث</td><td><span class="dot ${r.online ? 'on' : ''}"></span>${r.done ? 'خلص' : r.online ? 'بيمتحن' : 'خرج'}</td><td dir="ltr">${esc(r.parentPhone)}</td><td>${waBtn(r, b)}</td></tr>`).join('') || '<tr><td colspan="11" class="mut" style="text-align:center">لسه محدش بدأ</td></tr>'}</table></div>
+     ${b.status === 'closed' && b.rows.length ? `<div class="card"><h3>📲 إرسال النتيجة لأولياء الأمور</h3><p class="mut">اضغط ابعت لكل طالب: هتشوف الرقم والرسالة وتأكد قبل ما يتفتح واتساب.</p>${b.rows.map(r => `<div class="row sp" style="margin:8px 0"><span><b>${esc(r.name)}</b> <span class="mut">${r.score}/${b.exam.maxPoints} · <span dir="ltr">${esc(r.parentPhone)}</span></span></span><span style="flex:0 0 auto">${waBtn(r, b)}</span></div>`).join('')}</div>` : (b.rows.length ? '<div class="card mut">زر إرسال النتيجة لأولياء الأمور هيشتغل بعد ما الامتحان يخلص.</div>' : '')}
      <div id="stats"></div>`;
     const en = $('#en'); if (en) en.onclick = async () => { if (en.dataset.s) { await api(`/teacher/exams/${id}/end`, 'POST'); return; } en.dataset.s = 1; en.textContent = 'متأكد؟ اضغط تاني'; };
   };
