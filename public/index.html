@@ -43,6 +43,36 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;t
 .flash.ok{background:rgba(31,157,85,.93)}.flash.bad{background:rgba(214,69,69,.93)}.flash.warn{background:rgba(232,163,23,.95)}
 .stat{display:flex;gap:8px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:#e8f5f3;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:24px;color:var(--pri2)}
 .nosel{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* polish v2 */
+:root{--bg:#eef6ff;--pri:#4f46e5;--pri2:#3730a3;--ok:#16a34a;--bad:#e11d48;--warn:#f59e0b;--line:#dbe4f3;--ink:#1e2a4a;--mut:#64748b}
+body{background:radial-gradient(1200px 500px at 50% -100px,#dfe9ff,transparent),var(--bg);font-size:18px}
+header{background:linear-gradient(135deg,#6366f1,#4338ca 60%,#7c3aed);padding:16px 18px;box-shadow:0 6px 20px rgba(67,56,202,.28);position:sticky;top:0;z-index:5}
+header h1{font-size:21px;letter-spacing:.2px}
+.card{border-radius:22px;border:0;box-shadow:0 8px 24px rgba(30,42,74,.07);padding:20px}
+h2{font-size:23px}
+input,select,textarea{border-radius:14px;padding:14px;font-size:17px;background:#f8faff}
+input:focus,select:focus,textarea:focus{background:#fff;box-shadow:0 0 0 4px rgba(99,102,241,.15)}
+.btn{border-radius:16px;padding:15px;font-size:18px;background:linear-gradient(135deg,#6366f1,#4f46e5);box-shadow:0 6px 14px rgba(79,70,229,.3);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:#e8ecff;color:var(--pri2);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 6px 14px rgba(225,29,72,.25)}
+.btn.wa{background:linear-gradient(135deg,#34d399,#16a34a);box-shadow:0 4px 10px rgba(22,163,74,.28);text-decoration:none;color:#fff;text-align:center}
+.tabs button{border-radius:16px;background:#e8ecff;color:var(--pri2);font-size:17px}.tabs button.on{background:linear-gradient(135deg,#6366f1,#4f46e5);box-shadow:0 6px 14px rgba(79,70,229,.3)}
+.big{background:linear-gradient(135deg,#eef2ff,#f5f3ff);border:2px dashed #a5b4fc;color:var(--pri2);border-radius:20px}
+.opt{border-radius:18px;border:2px solid #e0e7ff;padding:17px;font-size:19px;font-weight:600;box-shadow:0 3px 8px rgba(30,42,74,.05);transition:transform .08s}
+.opt:nth-child(4n+1){border-right:8px solid #6366f1}.opt:nth-child(4n+2){border-right:8px solid #f59e0b}.opt:nth-child(4n+3){border-right:8px solid #10b981}.opt:nth-child(4n+4){border-right:8px solid #ec4899}
+.opt:active{transform:scale(.98);background:#eef2ff}
+.timer{height:14px;background:#e8ecff}.timer>i{background:linear-gradient(90deg,#10b981,#6366f1)}.timer.low>i{background:linear-gradient(90deg,#f59e0b,#e11d48)}
+.qtext{font-size:23px;line-height:1.7}
+.tag{background:#e8ecff;color:var(--pri2)}
+.stat div{background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-radius:16px}
+.rank1{background:#fff4c2}.rank2{background:#eef1f6}.rank3{background:#fde8d6}
+th{background:#f4f6ff}
+td .btn.sm{padding:6px 10px;font-size:13px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.flash{animation:pop .18s ease-out}
+@media(max-width:480px){body{font-size:17px}main{padding:10px}.card{padding:16px}}
 </style>
 </head>
 <body>
@@ -248,6 +278,9 @@ async function tForm(copyId) {
     catch (e) { $('#e').textContent = e.message; $('#e').style.display = 'block'; $('#e').scrollIntoView(); }
   };
 }
+const waNum = p => { p = String(p || '').replace(/\D/g, ''); if (p.startsWith('00')) p = p.slice(2); if (p.startsWith('0')) p = '20' + p.slice(1); return p; };
+const waMsg = (r, b) => `السلام عليكم ورحمة الله\nولي أمر الطالب/ة ${r.name}\nنتيجة امتحان "${b.exam.title}":\nالدرجة: ${r.score} من ${b.exam.maxPoints}\nالترتيب: ${r.rank} من ${b.rows.length}\nإجابات صحيحة: ${r.correct} من ${b.total}\n${r.done ? '' : 'ملحوظة: الطالب لم يُنهِ الامتحان.\n'}مع تحيات الأستاذ إيهاب مصري`;
+const waLink = (r, b) => `https://wa.me/${waNum(r.parentPhone)}?text=${encodeURIComponent(waMsg(r, b))}`;
 function tLive(id) {
   const draw = b => {
     const e = b.exam; const medal = ['🥇', '🥈', '🥉'];
@@ -255,8 +288,9 @@ function tLive(id) {
      <h2 style="margin-top:10px">🏆 لوحة الأوائل: ${esc(e.title)}</h2>
      <div class="stat"><div><b>${b.rows.length}</b>دخلوا الامتحان</div><div><b>${b.rows.filter(r => r.done).length}</b>خلصوا</div><div><b>${b.rows.filter(r => r.online).length}</b>أونلاين دلوقتي</div><div><b>${Math.max(0, b.registered - b.rows.length)}</b>لسه مادخلوش</div></div>
      <div class="row" style="margin-top:8px"><a class="btn sm sec" style="text-align:center" href="/api/teacher/exams/${id}/csv?token=${state.tok}">تحميل النتايج (Excel)</a>${b.status !== 'closed' ? '<button class="btn sm red" id="en">إنهاء الامتحان الآن</button>' : ''}</div></div>
-     <div class="card scroll"><table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>تقدم</th><th>صح</th><th>غلط</th><th>اتلغى</th><th>متوسط الزمن</th><th>تليفون ولي الأمر</th><th>الحالة</th></tr>
-     ${b.rows.map(r => `<tr class="rank${r.rank}"><td>${medal[r.rank - 1] || r.rank}</td><td><b>${esc(r.name)}</b></td><td><b>${r.score}</b></td><td>${r.answered}/${b.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.voided ? '⚠️ ' + r.voided : 0}</td><td>${(r.avgMs / 1000).toFixed(1)} ث</td><td dir="ltr">${esc(r.parentPhone)}</td><td><span class="dot ${r.online ? 'on' : ''}"></span>${r.done ? 'خلص' : r.online ? 'بيمتحن' : 'خرج'}</td></tr>`).join('') || '<tr><td colspan="10" class="mut" style="text-align:center">لسه محدش بدأ</td></tr>'}</table></div>
+     <div class="card scroll"><table><tr><th>#</th><th>الاسم</th><th>الدرجة</th><th>تقدم</th><th>صح</th><th>غلط</th><th>اتلغى</th><th>متوسط الزمن</th><th>الحالة</th><th>ولي الأمر</th></tr>
+     ${b.rows.map(r => `<tr class="rank${r.rank}"><td>${medal[r.rank - 1] || r.rank}</td><td><b>${esc(r.name)}</b></td><td><b>${r.score}</b></td><td>${r.answered}/${b.total}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.voided ? '⚠️ ' + r.voided : 0}</td><td>${(r.avgMs / 1000).toFixed(1)} ث</td><td><span class="dot ${r.online ? 'on' : ''}"></span>${r.done ? 'خلص' : r.online ? 'بيمتحن' : 'خرج'}</td><td><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(r, b)}">📲 ابعت</a></td></tr>`).join('') || '<tr><td colspan="10" class="mut" style="text-align:center">لسه محدش بدأ</td></tr>'}</table></div>
+     ${b.rows.some(r => r.done) ? `<div class="card"><h3>📲 إرسال النتيجة لأولياء الأمور</h3><p class="mut">كل زر بيفتح واتساب برسالة جاهزة لولي أمر الطالب. اضغط إرسال في واتساب. (الأزرار دي للطلاب اللي خلصوا)</p>${b.rows.filter(r => r.done).map(r => `<div class="row sp" style="margin:8px 0"><span><b>${esc(r.name)}</b> <span class="mut">${r.score}/${b.exam.maxPoints}</span></span><a class="btn sm wa" style="flex:0 0 auto" target="_blank" rel="noopener" href="${waLink(r, b)}">📲 ابعت</a></div>`).join('')}</div>` : ''}
      <div id="stats"></div>`;
     const en = $('#en'); if (en) en.onclick = async () => { if (en.dataset.s) { await api(`/teacher/exams/${id}/end`, 'POST'); return; } en.dataset.s = 1; en.textContent = 'متأكد؟ اضغط تاني'; };
   };
